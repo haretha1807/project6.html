@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Simple Calculator</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+<div class="w-80 mx-auto mt-10 bg-white p-5 rounded-xl shadow-lg">
+  <h1 class="text-2xl font-bold text-center text-blue-600 mb-5">
+    Simple Calculator</h1>
+  <input id="display" readonly
+         class="w-full border-2 rounded-lg p-3 text-right text-2xl mb-4">
+  <p id="error" class="text-red-500 text-center mb-3"></p>
+  <div id="keys" class="grid grid-cols-4 gap-2"></div>
+</div>
+<script>
+let display = document.getElementById("display");
+let error = document.getElementById("error");
+const ops = { "÷": "/", "×": "*", "−": "-" };
+ 
+// Create all buttons with a loop
+for (let k of "C÷×−789+456.1230=") {
+  let b = document.createElement("button");
+  b.textContent = k;
+  b.className = "p-4 rounded-lg " + (k === "C" ? "bg-red-500 text-white" :
+    k === "=" ? "col-span-4 bg-blue-500 text-white" : "bg-gray-200");
+  b.onclick = () => press(k);
+  document.getElementById("keys").appendChild(b);
+}
+ 
+function press(k) {
+  error.textContent = "";
+  if (k === "C") display.value = "";             // Clear / reset
+  else if (k === "=") calculate();
+  else display.value += ops[k] || k;
+}
+ 
+function calculate() {
+  if (display.value === "") return;
+  try {
+    let result = eval(display.value);
+    if (!isFinite(result)) throw "zero";          // x / 0 = Infinity
+    display.value = result;
+  } catch (e) {
+    error.textContent = e === "zero" ? "Error: Cannot divide by zero."
+                                     : "Invalid calculation.";
+  }
+}
+ 
+// Keyboard input
+document.addEventListener("keydown", e => {
+  let k = e.key;
+  if ("0123456789+-*/.".includes(k)) press(k);
+  else if (k === "Enter") { e.preventDefault(); press("="); }
+  else if (k === "Escape") press("C");
+  else if (k === "Backspace") display.value = display.value.slice(0, -1);
+});
+</script>
+</body></html>
